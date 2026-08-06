@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.log
+.userconfig
+.userconfig_gemini
+.env
+.venv/
+venv/

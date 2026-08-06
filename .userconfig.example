@@ -1,0 +1,10 @@
+{
+  "ollama": {
+    "generate_url": "http://localhost:11434/api/generate",
+    "llm_model": "qwen3-coder:30b"
+  },
+  "cloud_services": [],
+  "developer": {
+    "slug": "yourname"
+  }
+}
