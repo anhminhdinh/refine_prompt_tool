@@ -45,8 +45,20 @@ Copy `.userconfig.example` to `.userconfig` for persistent local/cloud target co
 - [Cloud setup](docs/CLOUD_GUIDE.md)
 - [Legacy Gemini CLI](docs/GEMINI_GUIDE.md)
 
+## Included Agent-Stack Installers
+
+The repository includes every installer referenced by the CLI and UI:
+
+- Windows: `.\scripts\install_agent_stack.ps1`
+- Linux: `./scripts/install_agent_stack.sh`
+- macOS: `./scripts/install_agent_stack.command`
+- Cross-platform core: `python scripts/install_agent_stack.py`
+- Compatibility: `scripts/setup_pc.ps1` and `scripts/setup_pc.sh`
+
+Use `--dry-run` (`-DryRun` in PowerShell) to inspect installation without changing the machine.
+
 ## Host Project Integration
 
-When used as a submodule beside a host project's `scripts/` folder, the tool can discover the host `.userconfig`, `AGENTS.md`, agent handoff files, and optional `scripts/setup_pc.ps1` / `scripts/install_agent_stack.ps1` helpers.
+When used as a submodule, the tool can optionally discover the host `.userconfig`, `AGENTS.md`, and agent handoff files. Installer execution does not depend on host scripts.
 
 The `anhminhdinh/hexafleet_godot` project includes this repository at `refine_prompt_tool/`.

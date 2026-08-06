@@ -6,7 +6,7 @@
 - Tkinter for the desktop UI
 - Optional: Ollama and a pulled local model
 - Optional: an API key for an OpenAI-compatible cloud service
-- Optional host integration: Caveman skill and codebase-memory-mcp
+- Optional: Caveman skill and codebase-memory-mcp (packaged installer included)
 
 The Python tool itself has no third-party package dependencies.
 
@@ -93,16 +93,41 @@ cat prompt.txt | python refine_prompt.py --scan-cbm --include-agent-context
 
 Cloud refinement is available through the UI. The command-line refiner uses Ollama or `--backend none` passthrough.
 
+## Packaged Agent-Stack Installers
+
+All installer scripts referenced by the UI and CLI ship in this repository.
+
+Windows:
+
+```powershell
+.\scripts\install_agent_stack.ps1
+```
+
+Linux:
+
+```bash
+./scripts/install_agent_stack.sh
+```
+
+macOS:
+
+```bash
+./scripts/install_agent_stack.command
+```
+
+Cross-platform core and safe validation:
+
+```bash
+python scripts/install_agent_stack.py --dry-run
+```
+
+Compatibility entry points are also included: `scripts/setup_pc.ps1 -AgentStackOnly` and `scripts/setup_pc.sh --agent-stack-only`.
+
+The installer downloads the official OS-specific codebase-memory-mcp installer and uses `npx` for the Caveman skill. Python 3.10+ is required; Node.js/npx is required only for Caveman. Missing Caveman/CBM integration remains a soft warning unless `--require-agent-stack` is used.
+
 ## Host Integration
 
-When this repository is located beside a host `scripts/` folder, it discovers:
-
-- Host `.userconfig` while still preferring a local tool config
-- Host `AGENTS.md` and `.agent` context
-- `scripts/install_agent_stack.ps1`
-- `scripts/setup_pc.ps1 -AgentStackOnly`
-
-Missing Caveman/CBM integration is a soft warning unless `--require-agent-stack` is used.
+When used as a submodule, the tool optionally discovers the host `.userconfig`, `AGENTS.md`, and `.agent` context. It prefers local configuration and does not require host setup scripts.
 
 ## Guides
 

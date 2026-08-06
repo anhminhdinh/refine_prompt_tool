@@ -76,54 +76,46 @@ STRUCTURE (use headers, OMIT empty unless noted):
 
 # Caveman reply style + CBM-first discovery are agent-environment concerns (skill + MCP),
 # not text injected into every brief. detect_agent_stack() / install_agent_stack() below
-# check known install locations and run setup_pc.ps1 -AgentStackOnly when missing.
+# check known install locations and run the packaged cross-platform installer when missing.
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 def _find_setup_script(names: tuple[str, ...]) -> str | None:
-    """Find setup helpers locally, above the tool, or in a host scripts/ sibling."""
-    here = _SCRIPT_DIR
-    for _ in range(5):
-        for name in names:
-            for candidate in (
-                os.path.join(here, name),
-                os.path.join(here, "scripts", name),
-            ):
-                if os.path.isfile(candidate):
-                    return candidate
-        parent = os.path.dirname(here)
-        if parent == here:
-            break
-        here = parent
+    """Find a helper packaged at the tool root or in its scripts directory."""
+    for name in names:
+        for candidate in (
+            os.path.join(_SCRIPT_DIR, name),
+            os.path.join(_SCRIPT_DIR, "scripts", name),
+        ):
+            if os.path.isfile(candidate):
+                return candidate
     return None
 
 
-_SETUP_PC_PS1 = _find_setup_script(("setup_pc.ps1",)) or os.path.join(_SCRIPT_DIR, "setup_pc.ps1")
-_INSTALL_AGENT_STACK_PS1 = _find_setup_script(("install_agent_stack.ps1",)) or os.path.join(
-    _SCRIPT_DIR, "install_agent_stack.ps1"
-)
+# Short guide shown in CLI/GUI when detection fails.
+AGENT_STACK_INSTALL_GUIDE = r"""Install / fix agent stack (Caveman skill + codebase-memory-mcp):
 
-# Short guide shown in CLI/GUI when detection fails (Windows-first; setup_pc is canonical).
-AGENT_STACK_INSTALL_GUIDE = """Install / fix agent stack (Caveman skill + codebase-memory-mcp):
+  Windows:
+    .\scripts\install_agent_stack.ps1
 
-  Preferred (from HexaFleetGodot repo):
-    .\\scripts\\install_agent_stack.ps1
-    # or: .\\scripts\\setup_pc.ps1 -AgentStackOnly
+  Linux:
+    ./scripts/install_agent_stack.sh
 
-  Manual — Caveman skill:
+  macOS:
+    ./scripts/install_agent_stack.command
+
+  Manual - Caveman skill:
     npx -y skills add juliusbrussee/caveman --copy -a claude-code -s caveman -y
-    Expect SKILL.md under .claude\\skills\\caveman (and/or ~/.claude\\skills\\caveman).
-    Cursor often picks up ~/.claude\\skills when third-party configs are enabled.
+    Expect SKILL.md under .claude\skills\caveman (and/or ~/.claude\skills\caveman).
 
-  Manual — codebase-memory-mcp (CBM):
-    Install binary (setup uses .userconfig setup.codebase_mcp_install_url), typically:
-      %LOCALAPPDATA%\\Programs\\codebase-memory-mcp\\codebase-memory-mcp.exe
-    Wire Cursor MCP (~/.cursor/mcp.json) with server id "codebase-memory-mcp".
-    Claude/Cursor SessionStart hooks for CBM are written by setup_pc.ps1 Step 6.
+  Manual - codebase-memory-mcp (CBM):
+    Use the packaged official installer or follow:
+    https://github.com/DeusData/codebase-memory-mcp#quick-start
 
-  Standalone clone (no setup helper): place this repo beside a host scripts/ folder,
-  or install Caveman + CBM manually using the steps above.
+  Compatibility wrappers:
+    .\scripts\setup_pc.ps1 -AgentStackOnly
+    ./scripts/setup_pc.sh --agent-stack-only
 """
 
 
@@ -137,7 +129,7 @@ def _hooks_settings_path() -> str:
 
 def _project_roots() -> list[str]:
     """Likely host roots for a standalone clone or sibling submodule."""
-    roots: list[str] = []
+    roots: list[str] = [_SCRIPT_DIR]
     parent = os.path.dirname(_SCRIPT_DIR)
     roots.append(parent)
     # de-dupe, preserve order
@@ -174,16 +166,27 @@ def _cbm_binary_path() -> str | None:
     which = shutil.which("codebase-memory-mcp")
     if which:
         return which
-    cbm_exe = os.path.join(
-        os.environ.get("LOCALAPPDATA", ""),
-        "Programs",
-        "codebase-memory-mcp",
-        "codebase-memory-mcp.exe",
-    )
-    if os.path.isfile(cbm_exe):
-        return cbm_exe
+    home = _home_dir()
+    candidates = [
+        os.path.join(home, ".local", "bin", "codebase-memory-mcp"),
+        os.path.join(home, "bin", "codebase-memory-mcp"),
+        "/usr/local/bin/codebase-memory-mcp",
+    ]
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        candidates.insert(
+            0,
+            os.path.join(
+                local_app_data,
+                "Programs",
+                "codebase-memory-mcp",
+                "codebase-memory-mcp.exe",
+            ),
+        )
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            return candidate
     return None
-
 
 def _cbm_installed() -> bool:
     return _cbm_binary_path() is not None
@@ -291,36 +294,52 @@ def detect_cbm() -> dict:
     }
 
 
-def _install_script_and_args() -> tuple[str, list[str]] | None:
-    install = _find_setup_script(("install_agent_stack.ps1",))
-    if install:
-        return install, []
-    setup = _find_setup_script(("setup_pc.ps1",))
-    if setup:
-        return setup, ["-AgentStackOnly"]
+def _install_script_and_args() -> tuple[list[str], str] | None:
+    """Return the packaged installer command and its working directory."""
+    installer = _find_setup_script(("install_agent_stack.py",))
+    if installer:
+        return [sys.executable, installer], os.path.dirname(installer)
+
+    if os.name == "nt":
+        script = _find_setup_script(("install_agent_stack.ps1",))
+        shell = shutil.which("pwsh") or shutil.which("powershell")
+        if script and shell:
+            return [
+                shell,
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                script,
+            ], os.path.dirname(script)
+        setup = _find_setup_script(("setup_pc.ps1",))
+        if setup and shell:
+            return [
+                shell,
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                setup,
+                "-AgentStackOnly",
+            ], os.path.dirname(setup)
+    else:
+        script = _find_setup_script(("install_agent_stack.sh",))
+        if script:
+            return ["bash", script], os.path.dirname(script)
+        setup = _find_setup_script(("setup_pc.sh",))
+        if setup:
+            return ["bash", setup, "--agent-stack-only"], os.path.dirname(setup)
     return None
 
 
 def run_agent_stack_install() -> subprocess.CompletedProcess:
-    """Run install_agent_stack.ps1 or setup_pc.ps1 -AgentStackOnly. Raises if neither exists."""
+    """Run the packaged cross-platform agent-stack installer."""
     pair = _install_script_and_args()
     if pair is None:
-        raise RuntimeError(
-            "No install helper found (install_agent_stack.ps1 / setup_pc.ps1). "
-            + AGENT_STACK_INSTALL_GUIDE
-        )
-    script, extra = pair
-    cmd = [
-        "powershell",
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        script,
-        *extra,
-    ]
-    return subprocess.run(cmd, cwd=os.path.dirname(script))
-
+        raise RuntimeError("No packaged agent-stack installer found. " + AGENT_STACK_INSTALL_GUIDE)
+    command, cwd = pair
+    return subprocess.run(command, cwd=cwd)
 
 def detect_agent_stack() -> dict:
     """Combined readiness: Caveman skill + CBM MCP. Used by CLI status and the GUI."""
@@ -372,7 +391,7 @@ def agent_defaults_configured() -> bool:
 
 
 def install_agent_stack(confirm_install) -> None:
-    """Offer to install/fix Caveman + CBM via setup helpers. Raises RuntimeError on decline
+    """Offer to install/fix Caveman + CBM via the packaged installer. Raises RuntimeError on decline
     or failed post-check when the caller treats install as required."""
     if agent_defaults_configured():
         return
@@ -380,13 +399,13 @@ def install_agent_stack(confirm_install) -> None:
     _warn(format_agent_stack_status(status))
     if not status["setup_available"]:
         raise RuntimeError(
-            "Caveman and/or CBM missing, and no setup_pc.ps1 / install_agent_stack.ps1 "
+            "Caveman and/or CBM missing, and no packaged agent-stack installer "
             "next to this script.\n"
             + AGENT_STACK_INSTALL_GUIDE
         )
     if not confirm_install(
         "Caveman skill and/or codebase-memory-mcp are missing. "
-        "Run install_agent_stack.ps1 (setup_pc -AgentStackOnly) now?"
+        "Run the packaged agent-stack installer now?"
     ):
         raise RuntimeError(
             "Agent stack install declined.\n" + AGENT_STACK_INSTALL_GUIDE
@@ -418,7 +437,7 @@ def ensure_agent_defaults(confirm_install, *, required: bool = False) -> None:
         install_agent_stack(confirm_install)
         return
     if not status["setup_available"]:
-        _warn("No setup helper beside this script. Manual steps:")
+        _warn("No packaged installer found. Manual steps:")
         _warn(AGENT_STACK_INSTALL_GUIDE)
         return
     if confirm_install(
@@ -961,7 +980,7 @@ def main():
     parser.add_argument(
         "--install-agent-stack",
         action="store_true",
-        help="Run install_agent_stack.ps1 / setup_pc.ps1 -AgentStackOnly (with confirm) and exit.",
+        help="Run the packaged cross-platform agent-stack installer (with confirm) and exit.",
     )
     parser.add_argument(
         "--scan-cbm",

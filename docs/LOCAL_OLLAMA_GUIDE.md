@@ -98,7 +98,7 @@ Use the desktop gate if you want the full review flow.
 
 ### From the script
 
-If you want to run the clarity step without the full gate, invoke the Python script directly from the repo root (or distribution `scripts/`).
+If you want to run the clarity step without the full gate, invoke the Python script directly from the repository root.
 
 ```powershell
 python refine_prompt.py "your raw prompt here"

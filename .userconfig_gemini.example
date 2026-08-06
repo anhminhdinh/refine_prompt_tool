@@ -1,5 +1,5 @@
 {
-  "_comment": "Config for scripts/refine_prompt_gemini.py ONLY. Self-contained Gemini (OpenAI-compatible) backend for prompt compression. The actual API key goes in the env var named by api_key_env (e.g. GEMINI_API_KEY) - NEVER paste the key here; this file is tracked in git. base_url is the path PREFIX before /chat/completions (the script appends that). Get a free key at https://aistudio.google.com -> 'Get API key'. See scripts/REFINE_PROMPT_GEMINI_GUIDE.md.",
+  "_comment": "Config for refine_prompt_gemini.py only. The API key belongs in the environment variable named by api_key_env (for example GEMINI_API_KEY); never paste it here. base_url is the prefix before /chat/completions. See docs/GEMINI_GUIDE.md.",
   "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
   "model": "gemini-2.5-flash-lite",
   "api_key_env": "GEMINI_API_KEY",

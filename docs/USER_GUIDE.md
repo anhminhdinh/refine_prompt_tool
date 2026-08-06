@@ -66,6 +66,21 @@ python .\refine_prompt_gate.py
 python3 ./refine_prompt_gate.py
 ```
 
+### Install the optional agent stack
+
+The installers are included in this repository; no host-project setup script is required.
+
+```powershell
+.\scripts\install_agent_stack.ps1
+```
+
+```bash
+./scripts/install_agent_stack.sh       # Linux
+./scripts/install_agent_stack.command  # macOS
+```
+
+Use `python scripts/install_agent_stack.py --dry-run` to validate dependencies without installing anything.
+
 Optional UI launch filters:
 
 ```powershell
@@ -239,7 +254,7 @@ Use `--backend none` only when you intentionally want wrapped passthrough conten
 | Cloud target is inactive | Check model, base URL, API-key environment name, and API key |
 | Wrong content appears under LOG | Put only diagnostics in Evidence/`--log`; keep the actual request in Goal/Problem |
 | No LOG section appears | Evidence/`--log` was empty; this is expected |
-| Agent stack reports missing | Use **Install / fix** in a full checkout or open the install guide in a portable copy |
+| Agent stack reports missing | Use **Install / fix** or run the packaged installer for your OS |
 
 ---
 
@@ -297,6 +312,21 @@ python .\refine_prompt_gate.py
 ```bash
 python3 ./refine_prompt_gate.py
 ```
+
+### Cài bộ công cụ agent tùy chọn
+
+Các bộ cài đã nằm trong repository này; không cần script thiết lập từ dự án host.
+
+```powershell
+.\scripts\install_agent_stack.ps1
+```
+
+```bash
+./scripts/install_agent_stack.sh       # Linux
+./scripts/install_agent_stack.command  # macOS
+```
+
+Dùng `python scripts/install_agent_stack.py --dry-run` để kiểm tra dependency mà không cài đặt hoặc thay đổi máy.
 
 Tùy chọn lọc khi mở UI:
 
@@ -461,7 +491,7 @@ Chỉ dùng `--backend none` khi bạn cố ý muốn nội dung passthrough. V�
 | Mô hình cloud không hoạt động | Kiểm tra model, base URL, tên biến môi trường API key và API key |
 | Nội dung sai nằm trong LOG | Chỉ đặt thông tin chẩn đoán ở Bằng chứng/`--log`; đặt yêu cầu thật ở Mục tiêu/Vấn đề |
 | Không có phần LOG | Bằng chứng/`--log` đang trống; đây là hành vi đúng |
-| Agent stack báo thiếu | Dùng **Cài đặt / sửa** trong full checkout hoặc mở hướng dẫn cài đặt trong bản portable |
+| Agent stack báo thiếu | Dùng **Cài đặt / sửa** hoặc chạy bộ cài đi kèm cho hệ điều hành của bạn |
 
 ---
 
@@ -519,6 +549,21 @@ python .\refine_prompt_gate.py
 ```bash
 python3 ./refine_prompt_gate.py
 ```
+
+### 선택적 에이전트 스택 설치
+
+필요한 설치 프로그램은 이 repository에 포함되어 있으므로 host 프로젝트의 설정 스크립트가 필요하지 않습니다.
+
+```powershell
+.\scripts\install_agent_stack.ps1
+```
+
+```bash
+./scripts/install_agent_stack.sh       # Linux
+./scripts/install_agent_stack.command  # macOS
+```
+
+아무것도 설치하거나 변경하지 않고 dependency를 확인하려면 `python scripts/install_agent_stack.py --dry-run`을 사용하세요.
 
 UI 실행 필터 예시:
 
@@ -683,5 +728,5 @@ python3 ./refine_prompt.py "fleet 로딩 수정" > refined_prompt.txt
 | 클라우드 대상이 비활성 상태 | model, base URL, API-key 환경 변수 이름 및 API key 확인 |
 | 잘못된 내용이 LOG에 있음 | 증거/`--log`에는 진단 정보만 넣고 실제 요청은 목표/문제에 입력 |
 | LOG 섹션이 없음 | 증거/`--log`가 비어 있으면 정상 동작입니다 |
-| Agent stack 누락 표시 | 전체 checkout에서는 **설치 / 복구**를 사용하고 portable 복사본에서는 설치 안내 열기 |
+| Agent stack 누락 표시 | **설치 / 복구**를 사용하거나 운영체제용 설치 프로그램을 실행하세요 |
 
