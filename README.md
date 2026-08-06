@@ -68,6 +68,6 @@ Use `--dry-run` (`-DryRun` in PowerShell) to inspect optional installation witho
 
 ## Host Project Integration
 
-When used as a submodule, the tool can optionally discover the host `.userconfig`, `AGENTS.md`, and agent handoff files. Installer execution does not depend on host scripts.
+When used as a submodule, the tool can optionally discover host `AGENTS.md` and agent handoff files for prompt context. Configuration remains local to `refine_prompt_tool`; a parent `.userconfig` is not loaded.
 
 The `anhminhdinh/hexafleet_godot` project includes this repository at `refine_prompt_tool/`.

@@ -17,8 +17,7 @@ import glob as _glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from logutil import info, warn, error, build_step
 
-# Standalone tool root. Config discovery checks here first, then walks upward so
-# a host project can provide its own .userconfig when this repo is a submodule.
+# Standalone tool root. Configuration is intentionally local to this tool.
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 # Minimal defaults so refine_prompt / gate can start without a local .userconfig
@@ -37,62 +36,35 @@ _DEFAULT_CONFIG = {
 }
 
 
-def _walk_up_for(name, start_dir, max_levels=6):
-    """Return (path, containing_dir) for the first ancestor that has `name`, or (None, None)."""
-    cur = os.path.abspath(start_dir)
-    for _ in range(max_levels + 1):
-        candidate = os.path.join(cur, name)
-        if os.path.isfile(candidate):
-            return candidate, cur
-        parent = os.path.dirname(cur)
-        if parent == cur:
-            break
-        cur = parent
-    return None, None
-
-
 def _resolve_config_path():
     """Find a config file without hard-crashing when ROOT has no .userconfig.
 
     Order:
       1. ROOT/.userconfig
-      2. Walk parents for .userconfig (for example, a host project containing this submodule)
-      3. ROOT/.userconfig.example
-      4. Walk parents for .userconfig.example
-      5. None → caller uses in-code defaults
+      2. ROOT/.userconfig.example
+      3. None -> caller uses in-code defaults
     """
     path = os.path.join(ROOT, ".userconfig")
     if os.path.isfile(path):
         return path, "userconfig"
 
-    found, _ = _walk_up_for(".userconfig", ROOT)
-    if found:
-        return found, "userconfig-parent"
-
     path = os.path.join(ROOT, ".userconfig.example")
     if os.path.isfile(path):
         return path, "example"
-
-    found, _ = _walk_up_for(".userconfig.example", ROOT)
-    if found:
-        return found, "example-parent"
 
     return None, "defaults"
 
 
 def load():
-    path, source = _resolve_config_path()
+    path, _source = _resolve_config_path()
     if path is None:
         warn(
-            "No .userconfig or .userconfig.example found (searched from %s upward); "
-            "using built-in ollama defaults. Copy .userconfig.example to .userconfig "
-            "or run from a full HexaFleetGodot checkout.",
+            "No local .userconfig or .userconfig.example found under %s; "
+            "using built-in Ollama defaults.",
             ROOT,
         )
         cfg = json.loads(json.dumps(_DEFAULT_CONFIG))  # deep copy
     else:
-        if source != "userconfig":
-            warn("Loading %s from %s (no .userconfig under %s).", source, path, ROOT)
         with open(path, "r", encoding="utf-8") as f:
             cfg = json.load(f)
         # Ensure ollama keys exist even if a minimal example was loaded.

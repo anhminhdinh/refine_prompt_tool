@@ -37,9 +37,10 @@ git submodule update --init --recursive refine_prompt_tool
 The tool checks for configuration in this order:
 
 1. `refine_prompt_tool/.userconfig`
-2. A `.userconfig` in a parent/host project
-3. `refine_prompt_tool/.userconfig.example`
-4. Built-in Ollama defaults
+2. `refine_prompt_tool/.userconfig.example`
+3. Built-in Ollama defaults
+
+Parent-project configuration is intentionally ignored so the tool behaves consistently as a standalone checkout and as a submodule.
 
 For persistent standalone settings:
 
@@ -151,7 +152,7 @@ The installer downloads the official OS-specific codebase-memory-mcp installer a
 
 ## Host Integration
 
-When used as a submodule, the tool optionally discovers the host `.userconfig`, `AGENTS.md`, and `.agent` context. It prefers local configuration and does not require host setup scripts.
+When used as a submodule, the tool optionally discovers host `AGENTS.md` and `.agent` context. Configuration remains local to the tool, and host setup scripts are not required.
 
 ## Guides
 
