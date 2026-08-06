@@ -15,14 +15,14 @@ The Python tool itself has no third-party package dependencies.
 Standalone:
 
 ```bash
-git clone git@github.com:anhminhdinh/refine_prompt_tool.git
+git clone https://github.com/anhminhdinh/refine_prompt_tool.git
 cd refine_prompt_tool
 ```
 
 As a submodule of `anhminhdinh/hexafleet_godot`:
 
 ```bash
-git clone --recurse-submodules git@github.com:anhminhdinh/hexafleet_godot.git
+git clone --recurse-submodules https://github.com/anhminhdinh/hexafleet_godot.git
 cd hexafleet_godot/refine_prompt_tool
 ```
 
