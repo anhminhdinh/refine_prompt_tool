@@ -45,17 +45,26 @@ Copy `.userconfig.example` to `.userconfig` for persistent local/cloud target co
 - [Cloud setup](docs/CLOUD_GUIDE.md)
 - [Legacy Gemini CLI](docs/GEMINI_GUIDE.md)
 
-## Included Agent-Stack Installers
+## Tool Setup Check
 
-The repository includes every installer referenced by the CLI and UI:
+These offline scripts only validate Refine Prompt itself: Python 3.10+, Tkinter, source compilation, self-check, and local configuration creation.
+
+- Windows: `.\scripts\setup_pc.ps1`
+- Linux/macOS: `./scripts/setup_pc.sh`
+- Cross-platform core: `python scripts/setup_pc.py`
+
+They do not download or install external packages.
+
+## Optional Agent-Stack Installers
+
+Caveman and codebase-memory-mcp are separate optional integrations:
 
 - Windows: `.\scripts\install_agent_stack.ps1`
 - Linux: `./scripts/install_agent_stack.sh`
 - macOS: `./scripts/install_agent_stack.command`
 - Cross-platform core: `python scripts/install_agent_stack.py`
-- Compatibility: `scripts/setup_pc.ps1` and `scripts/setup_pc.sh`
 
-Use `--dry-run` (`-DryRun` in PowerShell) to inspect installation without changing the machine.
+Use `--dry-run` (`-DryRun` in PowerShell) to inspect optional installation without changing the machine.
 
 ## Host Project Integration
 

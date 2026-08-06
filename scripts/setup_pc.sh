@@ -2,11 +2,13 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-args=()
-for arg in "$@"; do
-  case "$arg" in
-    --agent-stack-only) ;;
-    *) args+=("$arg") ;;
-  esac
-done
-exec "$SCRIPT_DIR/install_agent_stack.sh" "${args[@]}"
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'; then
+  PYTHON=python3
+elif command -v python >/dev/null 2>&1 && python -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'; then
+  PYTHON=python
+else
+  echo "Python 3.10 or newer is required." >&2
+  exit 1
+fi
+
+exec "$PYTHON" "$SCRIPT_DIR/setup_pc.py" "$@"

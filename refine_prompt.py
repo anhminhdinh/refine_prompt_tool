@@ -113,9 +113,6 @@ AGENT_STACK_INSTALL_GUIDE = r"""Install / fix agent stack (Caveman skill + codeb
     Use the packaged official installer or follow:
     https://github.com/DeusData/codebase-memory-mcp#quick-start
 
-  Compatibility wrappers:
-    .\scripts\setup_pc.ps1 -AgentStackOnly
-    ./scripts/setup_pc.sh --agent-stack-only
 """
 
 
@@ -312,24 +309,12 @@ def _install_script_and_args() -> tuple[list[str], str] | None:
                 "-File",
                 script,
             ], os.path.dirname(script)
-        setup = _find_setup_script(("setup_pc.ps1",))
-        if setup and shell:
-            return [
-                shell,
-                "-NoProfile",
-                "-ExecutionPolicy",
-                "Bypass",
-                "-File",
-                setup,
-                "-AgentStackOnly",
-            ], os.path.dirname(setup)
+
     else:
         script = _find_setup_script(("install_agent_stack.sh",))
         if script:
             return ["bash", script], os.path.dirname(script)
-        setup = _find_setup_script(("setup_pc.sh",))
-        if setup:
-            return ["bash", setup, "--agent-stack-only"], os.path.dirname(setup)
+
     return None
 
 

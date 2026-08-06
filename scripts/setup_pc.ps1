@@ -1,14 +1,28 @@
-param(
-    [switch]$AgentStackOnly,
-    [switch]$ForceSkills,
-    [switch]$SkipSkills,
-    [switch]$SkipCbm,
-    [switch]$DryRun
-)
+param([switch]$SkipConfig)
 
-if (-not $AgentStackOnly) {
-    Write-Warning "This packaged compatibility helper installs the agent stack only."
+$ErrorActionPreference = "Stop"
+$python = $null
+$pythonPrefix = @()
+foreach ($candidate in @(
+    @{ Name = "python"; Prefix = @() },
+    @{ Name = "python3"; Prefix = @() },
+    @{ Name = "py"; Prefix = @("-3") }
+)) {
+    if (-not (Get-Command $candidate.Name -ErrorAction SilentlyContinue)) { continue }
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    & $candidate.Name @($candidate.Prefix) -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" *> $null
+    $valid = ($LASTEXITCODE -eq 0)
+    $ErrorActionPreference = $previousPreference
+    if ($valid) {
+        $python = $candidate.Name
+        $pythonPrefix = @($candidate.Prefix)
+        break
+    }
 }
-& (Join-Path $PSScriptRoot "install_agent_stack.ps1") `
-    -ForceSkills:$ForceSkills -SkipSkills:$SkipSkills -SkipCbm:$SkipCbm -DryRun:$DryRun
+if (-not $python) { throw "Python 3.10 or newer is required." }
+
+$arguments = @(Join-Path $PSScriptRoot "setup_pc.py")
+if ($SkipConfig) { $arguments += "--skip-config" }
+& $python @pythonPrefix @arguments
 exit $LASTEXITCODE
