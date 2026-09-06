@@ -110,13 +110,7 @@ def author_slug():
 
 def shared_log_path():
     """Absolute path to the committed, merge-union JSONL of shared learnings."""
-    rel = CONFIG.get("mem0", {}).get("shared_log", ".agent/memory/learnings.jsonl")
-    return os.path.join(ROOT, *rel.split("/"))
-
-
-def mem0_db_dir():
-    """Absolute path to the local (gitignored) mem0 vector cache."""
-    rel = CONFIG.get("mem0", {}).get("db_dir", ".agent/mem0_db")
+    rel = CONFIG.get("learnings", {}).get("shared_log", ".agent/memory/learnings.jsonl")
     return os.path.join(ROOT, *rel.split("/"))
 
 

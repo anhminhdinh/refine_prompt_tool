@@ -6,7 +6,7 @@ Log line format mirrors the Ollama server log: timestamp + level + message, e.g.
 
 ALL log output goes to STDERR so STDOUT stays clean for the scripts that emit a
 real result to stdout (refine_prompt.py -> the refined prompt; generate_commit.py
--> the commit body; mem0_query.py -> search results). This module only standardizes
+-> the commit body; memory_search.py -> search results). This module only standardizes
 the *messages*; it never changes a script's stdout contract or control flow.
 
 Usage:
@@ -46,8 +46,7 @@ _VERBOSE = os.environ.get("SCRIPTS_VERBOSE", "1").strip().lower() not in ("0", "
 def get_logger(name="scripts"):
     """Return a stderr logger with the ollama-style format. Idempotent: repeated
     calls reuse the same handler so importing this from many modules never
-    duplicates lines. propagate=False keeps us independent of the root logger
-    (mem0_query.py pins the root logger to CRITICAL to mute telemetry)."""
+    duplicates lines. propagate=False keeps us independent of the root logger."""
     logger = logging.getLogger(name)
     if not logger.handlers:
         handler = logging.StreamHandler(sys.stderr)
